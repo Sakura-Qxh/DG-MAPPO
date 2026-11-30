@@ -1,0 +1,7 @@
+﻿__pycache__/
+*.pyc
+.vscode/
+dg_mappo/results/
+dg_mappo/logs/
+*.pt
+*.onnx

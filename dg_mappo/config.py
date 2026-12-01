@@ -15,18 +15,20 @@ class Config:
     episode_len: int = 200
     p_min: Tuple[float, float, float] = (-4.0, -4.0, 0.5)
     p_max: Tuple[float, float, float] = (4.0, 4.0, 3.0)
+    evader_margin_xy: float = 1.4  # inset evader activity zone so corner encirclement remains feasible
+    evader_margin_z: float = 0.2
 
     # 3D reduced-order quadrotor dynamics (eq:quad_step)
     v_max_d: Tuple[float, float, float] = (3.0, 3.0, 1.5)
     a_max_d: Tuple[float, float, float] = (4.0, 4.0, 2.0)
-    kappa_e_target: float = 0.75
+    kappa_e_target: float = 0.65
     tau_a_range: Tuple[float, float, float] = (0.10, 0.25, 0.15)  # (min, max, nominal)
     c_d_range: Tuple[float, float, float] = (0.05, 0.25, 0.15)    # (min, max, nominal)
     domain_rand: bool = True
     pointmass: bool = False  # If True, degrades to tau_a=dt, c_d=0
 
     # Encirclement & safety objective parameters (eq:d_far - eq:b_smooth)
-    r0: float = 1.5
+    r0: float = 1.2
     tau_d: float = 0.3
     tau_h: float = 0.2
     sigma_h: float = 0.3
@@ -38,8 +40,8 @@ class Config:
     # Objective weights (eq:j_cap, eq:decoupled_diff_objectives)
     lambda_r: float = 0.5
     lambda_z: float = 0.8
-    lambda_alpha: float = 1.0
-    lambda_h: float = 2.0
+    lambda_alpha: float = 1.5
+    lambda_h: float = 3.0
     lambda_s: float = 5.0
     lambda_u: float = 0.05
 
@@ -52,7 +54,7 @@ class Config:
     batch_size: int = 128
     Hg: int = 25
     anchor_batch: int = 64
-    lambda_g: float = 0.20
+    lambda_g: float = 0.35
     K_D: int = 2
     K_E: int = 1
     ppo_epochs: int = 4
@@ -74,7 +76,7 @@ class Config:
     eval_interval: int = 50
     save_interval: int = 100
     eval_episodes: int = 100
-    capture_radius: float = 2.0
+    capture_radius: float = 1.8
 
     # Baseline / ablation switches
     no_mappo: bool = False       # Pure DiffGame baseline

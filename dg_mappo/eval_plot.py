@@ -38,7 +38,7 @@ def run_eval_and_record(ckpt_path: str, episodes: int, seed: int, device: str) -
     traj_pos[0] = state[..., 0:3].cpu().numpy()
 
     prev_actions = None
-    d_far_all, lr_all, lz_all, la_all, sin_all, bsmooth_all = [], [], [], [], [], []
+    d_far_all, max_d_all, lr_all, lz_all, la_all, sin_all, bsmooth_all = [], [], [], [], [], [], []
     min_ell_ep = torch.full((episodes,), 1e9, device=env.device)
     cap_steps = torch.zeros(episodes, device=env.device)
 
@@ -52,19 +52,21 @@ def run_eval_and_record(ckpt_path: str, episodes: int, seed: int, device: str) -
 
         terms = compute_step_terms(state, actions, prev_actions, cfg)
         d_far_all.append(terms["d_far"].mean().item())
+        max_d_all.append(terms["max_d"].mean().item())
         lr_all.append(terms["L_r"].mean().item())
         lz_all.append(terms["L_z"].mean().item())
         la_all.append(terms["L_alpha"].mean().item())
         sin_all.append(terms["S_in"].mean().item())
         bsmooth_all.append(terms["B_smooth"].mean().item())
         min_ell_ep = torch.minimum(min_ell_ep, terms["min_ell_dist"])
-        cap_steps += ((terms["d_far"] <= cfg.capture_radius) & (terms["S_in"] >= 0.5)).float()
+        cap_steps += ((terms["max_d"] <= cfg.capture_radius) & (terms["S_in"] >= 0.5)).float()
         prev_actions = actions
 
     summary = {
         "checkpoint": ckpt_path,
         "episodes": episodes,
         "capture_rate": float((cap_steps >= int(0.25 * T)).float().mean().item()),
+        "max_d": float(np.mean(max_d_all)),
         "d_far": float(np.mean(d_far_all)),
         "L_r": float(np.mean(lr_all)),
         "L_z": float(np.mean(lz_all)),

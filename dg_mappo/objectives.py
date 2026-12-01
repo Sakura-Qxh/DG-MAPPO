@@ -69,6 +69,7 @@ def compute_step_terms(
     # 3D Euclidean distances d_i (eq:d_far, eq:radial_loss)
     diff_pe = p_p - p_e.unsqueeze(-2)  # [..., 3, 3]
     d_i = _safe_norm(diff_pe, dim=-1)  # [..., 3]
+    max_d = d_i.max(dim=-1).values     # true physical max distance [...]
 
     if cfg.mean_dist:
         d_far = d_i.mean(dim=-1)
@@ -116,9 +117,14 @@ def compute_step_terms(
     ).sum(dim=(-1, -2))
     B_safe = B_uav + B_bound
 
-    # Evader cage soft boundary (keeps evader inside indoor arena without leaking pursuer safety)
+    # Evader inset soft boundary (prevents exploiting cage corners where encirclement is infeasible)
+    e_margin = torch.tensor(
+        [cfg.evader_margin_xy, cfg.evader_margin_xy, cfg.evader_margin_z], dtype=state.dtype, device=device
+    )
+    p_e_min = p_min + e_margin
+    p_e_max = p_max - e_margin
     B_bound_e = (
-        F.softplus((p_min - p_e) / cfg.sigma_b).pow(2) + F.softplus((p_e - p_max) / cfg.sigma_b).pow(2)
+        F.softplus((p_e_min - p_e) / cfg.sigma_b).pow(2) + F.softplus((p_e - p_e_max) / cfg.sigma_b).pow(2)
     ).sum(dim=-1)
 
     # Pursuer control smoothness (eq:b_smooth)
@@ -141,6 +147,7 @@ def compute_step_terms(
         "J_E": J_E,
         "J_cap": J_cap,
         "d_far": d_far,
+        "max_d": max_d,
         "L_r": L_r,
         "L_z": L_z,
         "L_alpha": L_alpha,
@@ -177,12 +184,17 @@ def compute_trajectory_objectives(
     J_cap_traj = terms["J_cap"].mean(dim=1)    # [M]
     B_safe_traj = terms["B_safe"].mean(dim=1)  # [M]
 
-    # Evader cage soft boundary
+    # Evader inset soft boundary
     p_e = next_states[..., 3, 0:3]
     p_min = torch.tensor(cfg.p_min, dtype=states.dtype, device=states.device)
     p_max = torch.tensor(cfg.p_max, dtype=states.dtype, device=states.device)
+    e_margin = torch.tensor(
+        [cfg.evader_margin_xy, cfg.evader_margin_xy, cfg.evader_margin_z], dtype=states.dtype, device=states.device
+    )
+    p_e_min = p_min + e_margin
+    p_e_max = p_max - e_margin
     B_bound_e_traj = (
-        F.softplus((p_min - p_e) / cfg.sigma_b).pow(2) + F.softplus((p_e - p_max) / cfg.sigma_b).pow(2)
+        F.softplus((p_e_min - p_e) / cfg.sigma_b).pow(2) + F.softplus((p_e - p_e_max) / cfg.sigma_b).pow(2)
     ).sum(dim=-1).mean(dim=1)
 
     J_D_traj = J_cap_traj - cfg.lambda_s * B_safe_traj - cfg.lambda_u * B_smooth_traj

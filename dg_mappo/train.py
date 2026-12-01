@@ -408,7 +408,7 @@ def evaluate_policy(
         bsmooth_list.append(terms["B_smooth"].mean().item())
         min_ell_ep = torch.minimum(min_ell_ep, terms["min_ell_dist"])
 
-        is_cap = (terms["d_far"] <= cfg.capture_radius) & (terms["S_in"] >= 0.5)
+        is_cap = (terms["max_d"] <= cfg.capture_radius) & (terms["S_in"] >= 0.5)
         captured_steps += is_cap.float()
         prev_actions = actions
 

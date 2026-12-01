@@ -14,7 +14,7 @@ CUDA_VISIBLE_DEVICES=${GPU_ID} python train.py \
   --batch_size 256 \
   --Hg 25 \
   --anchor_batch 128 \
-  --lambda_g 0.20
+  --lambda_g 0.35
 
 RUN_DIR="results/dg_mappo_3d_seed${SEED}"
 CUDA_VISIBLE_DEVICES=${GPU_ID} python eval_plot.py --ckpt "${RUN_DIR}/best.pt" --episodes 100 --device cuda

@@ -541,7 +541,7 @@ def main() -> None:
                 "eval": eval_res,
             }
             torch.save(ckpt, os.path.join(run_dir, "latest.pt"))
-            if score > best_score:
+            if stage == 3 and score > best_score:
                 best_score = score
                 torch.save(ckpt, os.path.join(run_dir, "best.pt"))
 

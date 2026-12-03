@@ -1,0 +1,19 @@
+{
+  "checkpoint": "results/smoke_obs_seed42/best.pt",
+  "episodes": 16,
+  "n_obstacles": 6,
+  "capture_rate": 0.0,
+  "max_d": 4.16008783976237,
+  "d_far": 4.259454520543416,
+  "L_r": 5.754234584172567,
+  "L_z": 0.19723985443512598,
+  "L_alpha": 1.5004552284876504,
+  "S_in": 0.3743070294459661,
+  "min_ell_mean": 3.4963598251342773,
+  "min_obs_sdf_mean": 1.2254559993743896,
+  "uav_collision_rate": 0.0,
+  "obs_hit_rate": 0.0,
+  "obs_viol_rate": 0.0,
+  "collision_rate": 0.0,
+  "B_smooth": 0.0001415707625634847
+}

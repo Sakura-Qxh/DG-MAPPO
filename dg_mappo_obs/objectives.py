@@ -88,7 +88,8 @@ def compute_step_terms(
     else:
         d_far = cfg.tau_d * torch.logsumexp(d_i / cfg.tau_d, dim=-1)
 
-    L_r = (d_i - cfg.r0).pow(2).mean(dim=-1)
+    # Smooth Pseudo-Huber radial error: quadratic near r0, linear far away (prevents large-arena gradient explosion)
+    L_r = (2.0 * (torch.sqrt((d_i - cfg.r0).pow(2) + 1.0) - 1.0)).mean(dim=-1)
     L_z = (p_p[..., 2] - p_e[..., 2].unsqueeze(-1)).pow(2).mean(dim=-1)
 
     # Horizontal angular distribution loss L_alpha (eq:angle_loss)
@@ -144,7 +145,9 @@ def compute_step_terms(
         min_obs_sdf_p = torch.full_like(J_cap, 99.0)
         min_obs_sdf_e = torch.full_like(J_cap, 99.0)
 
-    B_safe = B_uav + B_bound + B_obs_p
+    # Smoothly damp extreme outlier barrier spikes so Critic/PPO remains stable in cluttered spaces
+    B_safe_raw = B_uav + B_bound + B_obs_p
+    B_safe = 20.0 * torch.tanh(B_safe_raw / 20.0)
 
     # Evader inset soft boundary + own obstacle barrier (prevents clipping through pillars or hiding in corners)
     e_margin = torch.tensor(
@@ -155,7 +158,7 @@ def compute_step_terms(
     B_bound_e = (
         F.softplus((p_e_min - p_e) / cfg.sigma_b).pow(2) + F.softplus((p_e - p_e_max) / cfg.sigma_b).pow(2)
     ).sum(dim=-1)
-    B_safe_e = B_bound_e + B_obs_e
+    B_safe_e = 20.0 * torch.tanh((B_bound_e + B_obs_e) / 20.0)
 
     # Pursuer control smoothness (eq:b_smooth)
     if prev_actions is None:

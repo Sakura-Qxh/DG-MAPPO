@@ -101,10 +101,10 @@ class QuadPursuitObsEnv:
         # Randomized non-overlapping placement across angular sectors
         # Guarantees wide flyable corridors between pillars and walls
         obs = torch.zeros((batch_size, M, 4), dtype=torch.float32, device=self.device)
-        wall_margin = 2.0 + hx_hi
+        wall_margin = 1.6 + hx_hi
         max_r_x = max(half_x - wall_margin, 1.5)
         max_r_y = max(half_y - wall_margin, 1.5)
-        min_center_sep = 2.0 * hx_hi + 2.0  # at least 2.0m clear corridor between pillar faces
+        min_center_sep = 2.0 * hx_hi + 1.6  # at least 1.6m clear corridor between pillar faces
 
         # Sample square/slightly-rectangular foam pillars
         half_w = torch.empty((batch_size, M, 1), dtype=torch.float32, device=self.device).uniform_(hx_lo, hx_hi)
@@ -186,8 +186,8 @@ class QuadPursuitObsEnv:
         offsets = torch.tensor([0.0, 2.0 * math.pi / 3.0, 4.0 * math.pi / 3.0], device=self.device).unsqueeze(0)
         jitter = (torch.rand(batch_size, 3, device=self.device) - 0.5) * 1.1
         angles = base_angle + offsets + jitter
-        r_lo = min(2.4, float(self.p_half[:2].min().item()) * 0.45)
-        r_hi = min(4.6, float(self.p_half[:2].min().item()) * 0.75)
+        r_lo = min(2.0, float(self.p_half[:2].min().item()) * 0.40)
+        r_hi = min(3.4, float(self.p_half[:2].min().item()) * 0.65)
         radii = torch.empty(batch_size, 3, device=self.device).uniform_(r_lo, r_hi)
 
         p_px = p_e[:, 0:1] + radii * torch.cos(angles)

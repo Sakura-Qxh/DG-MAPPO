@@ -10,35 +10,35 @@ class Config:
     device: str = "cuda"
     seed: int = 42
 
-    # Expanded 3D arena (default 16m x 16m x 4m, flight height [0.5, 4.0] m)
+    # Expanded 3D arena (default 12m x 12m x 3.5m, 2.25x area of open cage)
     dt: float = 0.05
-    episode_len: int = 250
-    p_min: Tuple[float, float, float] = (-8.0, -8.0, 0.5)
-    p_max: Tuple[float, float, float] = (8.0, 8.0, 4.0)
-    evader_margin_xy: float = 1.6  # inset evader zone to avoid unencirclable corners
+    episode_len: int = 220
+    p_min: Tuple[float, float, float] = (-6.0, -6.0, 0.5)
+    p_max: Tuple[float, float, float] = (6.0, 6.0, 3.5)
+    evader_margin_xy: float = 1.5  # inset evader zone to avoid unencirclable corners
     evader_margin_z: float = 0.2
 
     # Foam-board square-pillar obstacles (vertical AABB, exact Box SDF)
     n_obstacles: int = 4
     obs_topk: int = 3              # fixed local perception slots (nearest K pillars)
     obs_critic_max: int = 8        # fixed global critic slots (supports zero-shot test up to 8 pillars)
-    obs_half_width_range: Tuple[float, float] = (0.45, 0.65)  # 0.9m ~ 1.3m wide square pillars
+    obs_half_width_range: Tuple[float, float] = (0.40, 0.55)  # 0.8m ~ 1.1m wide square pillars
     fixed_obstacles: bool = False  # if True, use deterministic symmetric pillar layout
     d_obs_min: float = 0.50        # min drone-center-to-pillar-surface clearance (m)
     sigma_obs: float = 0.15        # Softplus barrier sharpness for Box SDF
     obs_barrier_weight: float = 1.5  # relative weight of obstacle barrier inside B_safe
 
     # 3D reduced-order quadrotor dynamics (eq:quad_step)
-    v_max_d: Tuple[float, float, float] = (3.5, 3.5, 1.5)
-    a_max_d: Tuple[float, float, float] = (4.5, 4.5, 2.0)
-    kappa_e_target: float = 0.65
+    v_max_d: Tuple[float, float, float] = (3.2, 3.2, 1.5)
+    a_max_d: Tuple[float, float, float] = (4.2, 4.2, 2.0)
+    kappa_e_target: float = 0.58
     tau_a_range: Tuple[float, float, float] = (0.10, 0.25, 0.15)  # (min, max, nominal)
     c_d_range: Tuple[float, float, float] = (0.05, 0.25, 0.15)    # (min, max, nominal)
     domain_rand: bool = True
     pointmass: bool = False
 
     # Encirclement & safety objective parameters (eq:d_far - eq:b_smooth)
-    r0: float = 1.3
+    r0: float = 1.25
     tau_d: float = 0.3
     tau_h: float = 0.2
     sigma_h: float = 0.3
@@ -65,7 +65,7 @@ class Config:
     Hg: int = 25
     anchor_batch: int = 128
     lambda_g: float = 0.35
-    K_D: int = 2
+    K_D: int = 3
     K_E: int = 1
     ppo_epochs: int = 4
     minibatch_size: int = 1024
@@ -78,15 +78,15 @@ class Config:
     lr_d: float = 3e-4
     lr_e: float = 3e-4
     lr_v: float = 5e-4
-    stage1_frac: float = 0.12
-    stage2_frac: float = 0.30
+    stage1_frac: float = 0.22
+    stage2_frac: float = 0.45
 
     # Evaluation & logging
     log_interval: int = 10
     eval_interval: int = 50
     save_interval: int = 100
     eval_episodes: int = 100
-    capture_radius: float = 1.9
+    capture_radius: float = 1.85
 
     # Baseline / ablation switches
     no_mappo: bool = False       # Pure DiffGame baseline

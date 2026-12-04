@@ -30,14 +30,15 @@ def set_requires_grad(module: nn.Module, flag: bool) -> None:
 
 
 def get_curriculum(it: int, cfg: Config) -> Tuple[int, float, float]:
-    """Three-stage curriculum schedule (Section 3.5)."""
+    """Three-stage curriculum schedule with stronger Stage-1 obstacle-encirclement warmup."""
     frac = (it + 1) / max(cfg.total_iters, 1)
     if frac <= cfg.stage1_frac:
-        return 1, 0.0, 0.25 * cfg.lambda_g
+        return 1, 0.0, 0.50 * cfg.lambda_g
     elif frac <= cfg.stage2_frac:
         alpha = (frac - cfg.stage1_frac) / max(cfg.stage2_frac - cfg.stage1_frac, 1e-6)
-        kappa_e = 0.15 + alpha * (cfg.kappa_e_target - 0.15)
-        return 2, kappa_e, 0.50 * cfg.lambda_g
+        kappa_e = 0.12 + alpha * (cfg.kappa_e_target - 0.12)
+        lg = (0.50 + 0.35 * alpha) * cfg.lambda_g
+        return 2, kappa_e, lg
     else:
         return 3, cfg.kappa_e_target, cfg.lambda_g
 

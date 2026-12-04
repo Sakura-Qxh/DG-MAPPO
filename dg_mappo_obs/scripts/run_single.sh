@@ -12,7 +12,7 @@ CUDA_VISIBLE_DEVICES=${GPU_ID} python train.py \
   --device cuda \
   --total_iters 1000 \
   --batch_size 256 \
-  --episode_len 250 \
+  --episode_len 220 \
   --n_obstacles 4 \
   --Hg 25 \
   --anchor_batch 128 \

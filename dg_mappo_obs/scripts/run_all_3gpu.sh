@@ -11,7 +11,7 @@ echo "[3-GPU Obstacle Suite] Launching jobs on GPUs 0, 1, 2..."
   for SEED in 42 43 44; do
     CUDA_VISIBLE_DEVICES=0 python train.py \
       --exp_name dg_mappo_obs --seed ${SEED} --device cuda \
-      --total_iters 1000 --batch_size 256 --episode_len 250 --n_obstacles 4 \
+      --total_iters 1000 --batch_size 256 --episode_len 220 --n_obstacles 4 \
       --Hg 25 --anchor_batch 128 --lambda_g 0.35
     CUDA_VISIBLE_DEVICES=0 python eval_plot.py --ckpt "results/dg_mappo_obs_seed${SEED}/best.pt" --episodes 100 --device cuda
     CUDA_VISIBLE_DEVICES=0 python eval_plot.py --ckpt "results/dg_mappo_obs_seed${SEED}/best.pt" --episodes 100 --n_obstacles 6 --device cuda
@@ -23,7 +23,7 @@ echo "[3-GPU Obstacle Suite] Launching jobs on GPUs 0, 1, 2..."
   for SEED in 42 43 44; do
     CUDA_VISIBLE_DEVICES=0 python train.py \
       --exp_name pure_mappo_obs --seed ${SEED} --device cuda \
-      --total_iters 1000 --batch_size 256 --episode_len 250 --n_obstacles 4 \
+      --total_iters 1000 --batch_size 256 --episode_len 220 --n_obstacles 4 \
       --lambda_g 0.0
     CUDA_VISIBLE_DEVICES=0 python eval_plot.py --ckpt "results/pure_mappo_obs_seed${SEED}/best.pt" --episodes 100 --device cuda
   done
@@ -34,7 +34,7 @@ echo "[3-GPU Obstacle Suite] Launching jobs on GPUs 0, 1, 2..."
   for SEED in 42 43 44; do
     CUDA_VISIBLE_DEVICES=1 python train.py \
       --exp_name pure_diffgame_obs --seed ${SEED} --device cuda \
-      --total_iters 1000 --batch_size 256 --episode_len 250 --n_obstacles 4 \
+      --total_iters 1000 --batch_size 256 --episode_len 220 --n_obstacles 4 \
       --Hg 25 --anchor_batch 128 --lambda_g 0.50 --no_mappo
     CUDA_VISIBLE_DEVICES=1 python eval_plot.py --ckpt "results/pure_diffgame_obs_seed${SEED}/best.pt" --episodes 100 --device cuda
   done
@@ -45,7 +45,7 @@ echo "[3-GPU Obstacle Suite] Launching jobs on GPUs 0, 1, 2..."
   for SEED in 42 43 44; do
     CUDA_VISIBLE_DEVICES=1 python train.py \
       --exp_name abl_couple_safety_obs --seed ${SEED} --device cuda \
-      --total_iters 1000 --batch_size 256 --episode_len 250 --n_obstacles 4 \
+      --total_iters 1000 --batch_size 256 --episode_len 220 --n_obstacles 4 \
       --Hg 25 --anchor_batch 128 --lambda_g 0.35 --couple_safety
     CUDA_VISIBLE_DEVICES=1 python eval_plot.py --ckpt "results/abl_couple_safety_obs_seed${SEED}/best.pt" --episodes 100 --device cuda
   done
@@ -56,14 +56,14 @@ echo "[3-GPU Obstacle Suite] Launching jobs on GPUs 0, 1, 2..."
   for SEED in 42 43; do
     CUDA_VISIBLE_DEVICES=2 python train.py \
       --exp_name abl_no_hull_obs --seed ${SEED} --device cuda \
-      --total_iters 1000 --batch_size 256 --episode_len 250 --n_obstacles 4 \
+      --total_iters 1000 --batch_size 256 --episode_len 220 --n_obstacles 4 \
       --Hg 25 --anchor_batch 128 --lambda_g 0.35 --no_hull
     CUDA_VISIBLE_DEVICES=2 python eval_plot.py --ckpt "results/abl_no_hull_obs_seed${SEED}/best.pt" --episodes 100 --device cuda
   done
   for SEED in 42 43; do
     CUDA_VISIBLE_DEVICES=2 python train.py \
       --exp_name abl_mean_dist_obs --seed ${SEED} --device cuda \
-      --total_iters 1000 --batch_size 256 --episode_len 250 --n_obstacles 4 \
+      --total_iters 1000 --batch_size 256 --episode_len 220 --n_obstacles 4 \
       --Hg 25 --anchor_batch 128 --lambda_g 0.35 --mean_dist
     CUDA_VISIBLE_DEVICES=2 python eval_plot.py --ckpt "results/abl_mean_dist_obs_seed${SEED}/best.pt" --episodes 100 --device cuda
   done
@@ -74,7 +74,7 @@ echo "[3-GPU Obstacle Suite] Launching jobs on GPUs 0, 1, 2..."
   for HG in 10 20 30 50; do
     CUDA_VISIBLE_DEVICES=2 python train.py \
       --exp_name sens_obs_Hg${HG} --seed 42 --device cuda \
-      --total_iters 1000 --batch_size 256 --episode_len 250 --n_obstacles 4 \
+      --total_iters 1000 --batch_size 256 --episode_len 220 --n_obstacles 4 \
       --Hg ${HG} --anchor_batch 128 --lambda_g 0.35
     CUDA_VISIBLE_DEVICES=2 python eval_plot.py --ckpt "results/sens_obs_Hg${HG}_seed42/best.pt" --episodes 100 --device cuda
   done
